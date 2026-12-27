@@ -3436,7 +3436,8 @@ static int limit_left_to_ticks(void) {
 
 /* Scenes that are not held would push the deadline ahead, and a lower limit would then wait for it. */
 static void scene_set_due(int64_t now) {
-    g_scene_due_ns = limit_left_to_ticks() ? 0 : scene_next_due(now, g_scene_due_ns, g_fps_limit, g_panel_period_ns);
+    const int64_t period = now - g_last_vsync_ns < 100000000LL ? g_panel_period_ns : 0;
+    g_scene_due_ns = limit_left_to_ticks() ? 0 : scene_next_due(now, g_scene_due_ns, g_fps_limit, period);
 }
 
 static struct wl_event_source *g_answer_source, *g_pictures_source;

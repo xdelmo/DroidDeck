@@ -383,6 +383,21 @@ int main(void) {
     scene_set_due(clock_ns);
     assert(g_scene_due_ns > clock_ns && g_scene_due_ns <= clock_ns + 34 * ms);
 
+    /* without ticks the 8 ms timer keeps the average rate of the limit */
+    const int64_t measured = g_panel_period_ns;
+    g_panel_period_ns = 16711229;
+    g_last_vsync_ns = clock_ns - 200 * ms;
+    int scenes = 0;
+    for (int i = 0; i < 1250; i++) {
+        clock_ns += 8 * ms;
+        if (scene_held_for_limit(clock_ns, g_scene_due_ns, g_fps_limit, 0, 0)) continue;
+        scene_set_due(clock_ns);
+        scenes++;
+    }
+    assert(scenes >= 298 && scenes <= 301);
+    g_panel_period_ns = measured;
+    g_last_vsync_ns = clock_ns;
+
     /* a limit below the tick rate, an unknown tick rate, streaming and frame generation pace on the tick as before */
     for (int c = 0; c < 6; c++) {
         g_fps_limit = c == 0 ? 60 : c == 1 ? 30 : c == 2 ? 58 : 60;
